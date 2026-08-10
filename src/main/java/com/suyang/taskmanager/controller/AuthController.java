@@ -1,10 +1,12 @@
 package com.suyang.taskmanager.controller;
 
+import com.suyang.taskmanager.dto.RegisterRequest;
 import com.suyang.taskmanager.entity.User;
 import com.suyang.taskmanager.security.JwtService;
 import com.suyang.taskmanager.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -38,24 +40,32 @@ public class AuthController {
             description = "Creates a new user account with BCrypt password hashing"
     )
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
+    public ResponseEntity<?> register(
+            @Valid @RequestBody RegisterRequest request
+    ) {
 
-        if (userService.existsByEmail(user.getEmail())) {
+        if (userService.existsByEmail(request.getEmail())) {
             return ResponseEntity.badRequest()
                     .body("Email already exists");
         }
 
+        User user = new User();
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
         user.setPassword(
-                passwordEncoder.encode(user.getPassword())
+                passwordEncoder.encode(request.getPassword())
         );
-
-        if (user.getRole() == null || user.getRole().isBlank()) {
-            user.setRole("USER");
-        }
+        user.setRole("USER");
 
         User savedUser = userService.saveUser(user);
 
-        return ResponseEntity.ok(savedUser);
+        return ResponseEntity.ok(
+                Map.of(
+                        "message", "User registered successfully",
+                        "email", savedUser.getEmail(),
+                        "role", savedUser.getRole()
+                )
+        );
     }
 
     @Operation(

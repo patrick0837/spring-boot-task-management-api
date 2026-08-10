@@ -224,6 +224,10 @@ Swagger supports JWT Bearer authentication through the **Authorize** button.
 
 ![Swagger API Overview](docs/swagger-overview.png)
 
+### JWT Protected Task Endpoint
+
+![JWT Protected Task Endpoint](docs/swagger-jwt-tasks.png)
+
 ## Project Structure
 
 ```text
