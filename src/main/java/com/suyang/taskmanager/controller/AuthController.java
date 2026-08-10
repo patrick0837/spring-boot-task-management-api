@@ -1,5 +1,6 @@
 package com.suyang.taskmanager.controller;
 
+import com.suyang.taskmanager.dto.LoginRequest;
 import com.suyang.taskmanager.dto.RegisterRequest;
 import com.suyang.taskmanager.entity.User;
 import com.suyang.taskmanager.security.JwtService;
@@ -74,13 +75,10 @@ public class AuthController {
     )
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @RequestBody Map<String, String> request
+            @Valid @RequestBody LoginRequest request
     ) {
 
-        String email = request.get("email");
-        String password = request.get("password");
-
-        User user = userService.findByEmail(email)
+        User user = userService.findByEmail(request.getEmail())
                 .orElse(null);
 
         if (user == null) {
@@ -89,7 +87,10 @@ public class AuthController {
                     .body("Invalid email or password");
         }
 
-        if (!passwordEncoder.matches(password, user.getPassword())) {
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                user.getPassword()
+        )) {
             return ResponseEntity
                     .status(401)
                     .body("Invalid email or password");
