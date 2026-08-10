@@ -60,16 +60,49 @@ All task endpoints require JWT authentication.
 | PUT | `/api/tasks/{id}` | Update an existing task |
 | DELETE | `/api/tasks/{id}` | Delete a task |
 
+## User Registration
+
+Example registration request:
+
+```json
+{
+  "name": "Demo User",
+  "email": "demo@example.com",
+  "password": "Demo123!"
+}
+```
+
+Example response:
+
+```json
+{
+  "message": "User registered successfully",
+  "email": "demo@example.com",
+  "role": "USER"
+}
+```
+
+Passwords are hashed using BCrypt before being stored in the database.
+
 ## Authentication
 
 After successful login, the API returns a JWT token.
+
+Example login request:
+
+```json
+{
+  "email": "demo@example.com",
+  "password": "Demo123!"
+}
+```
 
 Example response:
 
 ```json
 {
   "message": "Login successful",
-  "email": "user@example.com",
+  "email": "demo@example.com",
   "role": "USER",
   "token": "your-jwt-token"
 }
@@ -85,8 +118,8 @@ Authorization: Bearer your-jwt-token
 
 ```json
 {
-  "title": "Complete backend project",
-  "description": "Finish the Spring Boot Task Management API",
+  "title": "Complete Spring Boot portfolio",
+  "description": "Test JWT protected Task Management REST API",
   "status": "TODO"
 }
 ```
@@ -97,6 +130,18 @@ Available task statuses:
 TODO
 IN_PROGRESS
 DONE
+```
+
+## Example Task Response
+
+```json
+{
+  "id": 1,
+  "title": "Complete Spring Boot portfolio",
+  "description": "Test JWT protected Task Management REST API",
+  "status": "TODO",
+  "createdAt": "2026-08-10T23:08:47"
+}
 ```
 
 ## Validation
@@ -115,6 +160,8 @@ For example, an empty task title returns:
 }
 ```
 
+Registration requests also validate required fields such as name, email, and password.
+
 ## Security
 
 The application uses:
@@ -123,6 +170,7 @@ The application uses:
 - JWT for stateless authentication
 - Spring Security for endpoint protection
 - User-based task ownership checks
+- Environment variables for sensitive configuration
 
 Authenticated users can only access tasks that belong to their own account.
 
@@ -169,12 +217,18 @@ Hibernate automatically creates and updates the required tables.
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/patrick0837/spring-boot-task-management-api.git
 ```
 
-### 2. Configure environment variables
+### 2. Enter the project directory
 
-Set the following environment variables:
+```bash
+cd spring-boot-task-management-api
+```
+
+### 3. Configure environment variables
+
+Set:
 
 ```text
 DB_USERNAME
@@ -182,7 +236,7 @@ DB_PASSWORD
 JWT_SECRET
 ```
 
-### 3. Run the project
+### 4. Run the project
 
 On Windows:
 
@@ -222,9 +276,13 @@ Swagger supports JWT Bearer authentication through the **Authorize** button.
 
 ### Swagger API Overview
 
+The Swagger UI provides an overview of the authentication and task management endpoints.
+
 ![Swagger API Overview](docs/swagger-overview.png)
 
 ### JWT Protected Task Endpoint
+
+The protected `GET /api/tasks` endpoint requires JWT authentication and returns only the authenticated user's tasks.
 
 ![JWT Protected Task Endpoint](docs/swagger-jwt-tasks.png)
 
@@ -243,6 +301,7 @@ src/main/java/com/suyang/taskmanager
 │
 ├── dto
 │   ├── AuthResponse
+│   ├── RegisterRequest
 │   ├── TaskRequest
 │   └── TaskResponse
 │
@@ -267,6 +326,17 @@ src/main/java/com/suyang/taskmanager
     └── UserService
 ```
 
+## Architecture
+
+The project follows a layered backend structure:
+
+- **Controller layer** handles HTTP requests and responses
+- **Service layer** contains business logic
+- **Repository layer** handles database access
+- **DTO layer** separates API request/response models from persistence entities
+- **Security layer** handles JWT generation, validation, and authentication
+- **Exception layer** centralizes API error handling
+
 ## Key Backend Concepts Demonstrated
 
 This project demonstrates practical experience with:
@@ -275,14 +345,16 @@ This project demonstrates practical experience with:
 - Layered backend architecture
 - Authentication and authorization
 - JWT security
+- BCrypt password hashing
 - Relational database persistence
 - Spring Data JPA
 - Hibernate
-- DTOs
+- DTO-based API design
 - Request validation
 - Centralized exception handling
 - API documentation
 - Secure configuration using environment variables
+- User-specific data authorization
 
 ## Future Improvements
 
