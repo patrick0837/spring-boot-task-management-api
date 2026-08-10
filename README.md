@@ -218,6 +218,12 @@ http://localhost:8081/v3/api-docs
 
 Swagger supports JWT Bearer authentication through the **Authorize** button.
 
+## Screenshots
+
+### Swagger API Overview
+
+![Swagger API Overview](docs/swagger-overview.png)
+
 ## Project Structure
 
 ```text
